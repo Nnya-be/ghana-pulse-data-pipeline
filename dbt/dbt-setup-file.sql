@@ -26,4 +26,11 @@ select version();                                                        -- shou
 select count(*) from dbt_dev.stg_weather;   -- 12176
 select count(*) from dbt_dev.stg_fx;        -- 516
 
+select count(*) from dbt_dev.cities; --16
+select count(*) from dbt_dev.currencies; --4
+
+select day_name, length(day_name), month_name, length(month_name)
+from dbt_dev.dim_date
+where full_date in ('2026-11-01', '2026-11-02');
+
 
