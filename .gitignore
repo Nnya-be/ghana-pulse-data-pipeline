@@ -19,3 +19,5 @@ data/flat/
 target/
 logs/
 dbt_packages/
+python-practice/t.json
+python-practice/t.txt
