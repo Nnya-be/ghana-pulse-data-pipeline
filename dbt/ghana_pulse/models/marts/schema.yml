@@ -3,6 +3,7 @@ version: 2
 models:
   # ---------- Dimensions ----------
   - name: dim_city
+    description: "One row per Ghana regional capital with its region and coordinates. Slowly changing, Type 1."
     columns:
       - name: city_key
         data_tests:
@@ -14,6 +15,7 @@ models:
           - not_null
 
   - name: dim_currency
+    description: "One row per currency, with its code and name."
     columns:
       - name: currency_key
         data_tests:
@@ -25,6 +27,7 @@ models:
           - not_null
 
   - name: dim_date
+    description: "One row per calendar day, with year, month, week day and weekend flag."
     columns:
       - name: date_key
         data_tests:
@@ -37,6 +40,7 @@ models:
 
   # ---------- Facts ----------
   - name: fact_daily_weather
+    description: "One row per city per day. Temperatures are non-additive: average them, never add them. Rainfall can be summed over days but not across cities. Incremental."
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -58,6 +62,7 @@ models:
                 field: date_key
 
   - name: fact_fx_rate
+    description: "One row per currency pair per calendar day. Days with no published rate carry forward the most recent earlier rate. Incremental."
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -85,9 +90,13 @@ models:
                 to: ref('dim_currency')
                 field: currency_key
       - name: rate
+        description: "Cedis per US dollar. Carried forward on weekends and holidays."
         data_tests:
           - not_null
+      - name: source_rate_date
+        description: "The day the rate was actually published."
       - name: is_carried_forward
+        description: "True when the day had no published rate and the rate was carried forward."
         data_tests:
           - not_null
           - accepted_values:
@@ -97,6 +106,7 @@ models:
 
   # ---------- Marts ----------
   - name: mart_rainfall_by_region
+    description: "Average rainfall and rainy days per region per month."
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -107,6 +117,7 @@ models:
           - not_null
 
   - name: mart_cedi_trend
+    description: "Monthly average and month-end USD to GHS rate, with the percentage change from the previous month."
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
@@ -120,6 +131,7 @@ models:
           - not_null
 
   - name: mart_hottest_weeks
+    description: "The five hottest weeks per city, ranked by average daily maximum temperature. Weeks with fewer than 7 days are flagged as partial."
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:

@@ -7,5 +7,15 @@ sources:
     tables:
       - name: weather_daily
         description: One row per city per day, with Open-Meteo's own column names.
+        loaded_at_field: "time::timestamp"
+        config:
+          freshness:
+            warn_after: {count: 7, period: day}
+            error_after: {count: 30, period: day}
       - name: fx_rates
         description: One row per date, base and quote. Bank of Ghana rates via Frankfurter.
+        loaded_at_field: "date::timestamp"
+        config:
+          freshness:
+            warn_after: {count: 7, period: day}
+            error_after: {count: 30, period: day}
