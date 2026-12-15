@@ -41,12 +41,18 @@ models:
   # ---------- Facts ----------
   - name: fact_daily_weather
     description: "One row per city per day. Temperatures are non-additive: average them, never add them. Rainfall can be summed over days but not across cities. Incremental."
+    config:
+      contract:
+        enforced: true
     data_tests:
       - dbt_utils.unique_combination_of_columns:
           arguments:
             combination_of_columns: [city_key, date_key]
     columns:
       - name: city_key
+        data_type: text
+        constraints:
+          - type: not_null
         data_tests:
           - not_null
           - relationships:
@@ -54,14 +60,31 @@ models:
                 to: ref('dim_city')
                 field: city_key
       - name: date_key
+        data_type: integer
+        constraints:
+          - type: not_null
         data_tests:
           - not_null
           - relationships:
               arguments:
                 to: ref('dim_date')
                 field: date_key
-
+      - name: temp_max_c
+        data_type: double precision
+        constraints:
+          - type: not_null
+      - name: temp_min_c
+        data_type: double precision
+        constraints:
+          - type: not_null
+      - name: rainfall_mm
+        data_type: double precision
+        constraints:
+          - type: not_null
   - name: fact_fx_rate
+    config:
+      contract:
+        enforced: true
     description: "One row per currency pair per calendar day. Days with no published rate carry forward the most recent earlier rate. Incremental."
     data_tests:
       - dbt_utils.unique_combination_of_columns:
@@ -69,6 +92,9 @@ models:
             combination_of_columns: [date_key, base_currency_key, quote_currency_key]
     columns:
       - name: date_key
+        data_type: integer
+        constraints:
+          - type: not_null
         data_tests:
           - not_null
           - relationships:
@@ -76,6 +102,9 @@ models:
                 to: ref('dim_date')
                 field: date_key
       - name: base_currency_key
+        data_type: text
+        constraints:
+          - type: not_null
         data_tests:
           - not_null
           - relationships:
@@ -83,6 +112,9 @@ models:
                 to: ref('dim_currency')
                 field: currency_key
       - name: quote_currency_key
+        data_type: text
+        constraints:
+          - type: not_null
         data_tests:
           - not_null
           - relationships:
@@ -91,11 +123,18 @@ models:
                 field: currency_key
       - name: rate
         description: "Cedis per US dollar. Carried forward on weekends and holidays."
-        data_tests:
-          - not_null
+        data_type: numeric(18, 6)
+        constraints:
+          - type: not_null
       - name: source_rate_date
+        data_type: date
+        constraints:
+          - type: not_null
         description: "The day the rate was actually published."
       - name: is_carried_forward
+        data_type: boolean
+        constraints:
+          - type: not_null
         description: "True when the day had no published rate and the rate was carried forward."
         data_tests:
           - not_null

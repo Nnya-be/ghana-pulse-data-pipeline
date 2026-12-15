@@ -1,6 +1,7 @@
 {{ config(
     materialized = 'incremental',
-    unique_key = ['city_key', 'date_key']
+    unique_key = ['city_key', 'date_key'],
+    on_schema_change = 'fail'
 )
 }}
 

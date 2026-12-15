@@ -1,7 +1,8 @@
 {{
     config(
         materialized ='incremental',
-        unique_key = ['date_key', 'base_currency_key', 'quote_currency_key']
+        unique_key = ['date_key', 'base_currency_key', 'quote_currency_key'] ,
+        on_schema_change = 'fail'
     )
 }}
 
@@ -58,7 +59,7 @@ filled as (
 select date_key, 
 base_currency_key, 
 quote_currency_key, 
-rate, 
+cast(rate as numeric(18, 6)) as rate, 
 source_rate_date, 
 is_carried_forward 
 from filled
